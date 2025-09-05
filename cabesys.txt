@@ -1,0 +1,206 @@
+仓库管理系统 - 前后端设计方案
+1. 项目概述
+一个完整的仓库管理系统，包含前后端完整实现，使用以下技术栈：
+
+前端：Vue 3 + Pinia + Element Plus + Axios
+
+后端：Node.js + Express
+
+数据库：MySQL
+
+核心功能：仓库物品管理、库存跟踪、分类管理、出入库记录
+
+2. 系统架构设计
+text
+┌──────────────┐       ┌──────────────┐       ┌──────────────┐
+│   Vue 3      │       │   Express    │       │   MySQL      │
+│   Frontend   │◄─────►│   Backend    │◄─────►│   Database   │
+└──────────────┘ HTTP  └──────────────┘  SQL  └──────────────┘
+3. 数据库设计
+数据库表结构
+物品表 (items)
+字段名	类型	描述
+id	INT (PK)	物品ID
+name	VARCHAR(100)	物品名称
+description	TEXT	物品描述
+category_id	INT	分类ID
+quantity	INT	当前库存数量
+location	VARCHAR(50)	存放位置
+created_at	TIMESTAMP	创建时间
+分类表 (categories)
+字段名	类型	描述
+id	INT (PK)	分类ID
+name	VARCHAR(50)	分类名称
+description	TEXT	分类描述
+出入库记录表 (transactions)
+字段名	类型	描述
+id	INT (PK)	记录ID
+item_id	INT	物品ID
+type	ENUM('IN','OUT')	操作类型(入库/出库)
+quantity	INT	操作数量
+operator	VARCHAR(50)	操作人
+notes	TEXT	备注
+created_at	TIMESTAMP	操作时间
+4. 后端设计 (Node.js + Express)
+项目结构
+text
+backend/
+├── config/
+│   └── db.js          # 数据库配置
+├── controllers/
+│   ├── itemController.js # 物品控制器
+│   ├── categoryController.js # 分类控制器
+│   └── transactionController.js # 出入库控制器
+├── models/
+│   ├── Item.js        # 物品模型
+│   ├── Category.js    # 分类模型
+│   └── Transaction.js # 出入库模型
+├── routes/
+│   ├── itemRoutes.js  # 物品路由
+│   ├── categoryRoutes.js # 分类路由
+│   └── transactionRoutes.js # 出入库路由
+├── app.js             # Express主文件
+├── package.json
+└── .env               # 环境变量
+API 接口设计
+物品管理
+方法	路径	描述	参数
+GET	/api/items	获取所有物品	
+GET	/api/items/:id	获取单个物品	URL参数: id
+POST	/api/items	创建新物品	JSON: 物品信息
+PUT	/api/items/:id	更新物品信息	URL参数: id, JSON: 更新信息
+DELETE	/api/items/:id	删除物品	URL参数: id
+分类管理
+方法	路径	描述	参数
+GET	/api/categories	获取所有分类	
+POST	/api/categories	创建新分类	JSON: 分类信息
+DELETE	/api/categories/:id	删除分类	URL参数: id
+出入库管理
+方法	路径	描述	参数
+POST	/api/transactions/in	物品入库操作	JSON: 入库信息
+POST	/api/transactions/out	物品出库操作	JSON: 出库信息
+GET	/api/transactions	获取所有出入库记录	
+GET	/api/transactions/:id	获取单个记录	URL参数: id
+5. 前端设计 (Vue 3)
+项目结构
+text
+frontend/
+├── src/
+│   ├── api/
+│   │   ├── itemApi.js       # 物品API
+│   │   ├── categoryApi.js   # 分类API
+│   │   └── transactionApi.js # 出入库API
+│   ├── stores/
+│   │   ├── itemStore.js     # 物品状态管理
+│   │   ├── categoryStore.js # 分类状态管理
+│   │   └── transactionStore.js # 出入库状态管理
+│   ├── components/
+│   │   ├── Dashboard.vue    # 仪表盘
+│   │   ├── ItemList.vue     # 物品列表
+│   │   ├── ItemForm.vue     # 物品表单
+│   │   ├── CategoryManager.vue # 分类管理
+│   │   ├── TransactionList.vue # 出入库记录
+│   │   └── TransactionForm.vue # 出入库操作表单
+│   ├── views/
+│   │   ├── HomeView.vue     # 主页面
+│   │   ├── ItemsView.vue    # 物品管理页
+│   │   ├── CategoriesView.vue # 分类管理页
+│   │   └── TransactionsView.vue # 出入库记录页
+│   ├── router/
+│   │   └── index.js         # 路由配置
+│   ├── App.vue
+│   └── main.js
+├── package.json
+└── vite.config.js
+前端功能设计
+1. 仪表盘
+显示库存概览（总物品数、库存总量）
+
+近期出入库记录
+
+库存预警（库存过低的物品）
+
+2. 物品管理
+物品列表（分页、搜索、排序）
+
+添加/编辑物品表单
+
+物品详情查看
+
+删除物品功能
+
+3. 分类管理
+分类列表
+
+添加新分类
+
+删除分类
+
+4. 出入库管理
+入库操作表单
+
+出库操作表单
+
+出入库记录列表（支持按时间范围筛选）
+
+记录详情查看
+
+用户界面设计
+布局方案
+左侧导航菜单（仪表盘、物品管理、分类管理、出入库记录）
+
+顶部应用栏（标题、搜索框、用户信息）
+
+主内容区（卡片式布局）
+
+关键界面组件
+物品卡片组件：
+
+显示物品名称、图片、库存量、位置
+
+快速操作按钮（入库、出库、编辑）
+
+库存指示器：
+
+根据库存量显示不同颜色（正常/预警）
+
+直观显示库存状态
+
+出入库记录卡片：
+
+显示操作类型（入库/出库）、数量、操作人、时间
+
+操作类型使用图标区分
+
+6. 安全与验证设计
+后端验证
+数据验证：
+
+物品数量不能为负数
+
+出入库操作数量必须大于0
+
+删除分类前检查是否有物品属于该分类
+
+错误处理：
+
+统一的错误处理中间件
+
+返回标准化的错误响应
+
+前端验证
+表单验证：
+
+必填字段验证
+
+数字范围验证（库存量>=0）
+
+操作数量不能超过当前库存
+
+用户反馈：
+
+操作成功/失败提示
+
+加载状态指示器
+
+表单错误信息展示
